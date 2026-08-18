@@ -1,16 +1,15 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.api.routes import cruises, bookings
 
-# Initialize the FastAPI app
 app = FastAPI(
     title="Cruise Booking System API",
     description="Backend for the Odysseus Solutions Technical Assessment",
     version="1.0.0"
 )
 
-# Setup CORS so your React frontend can talk to this backend
 origins = [
-    "http://localhost:3000", # Default React/Next.js port
+    "http://localhost:3000", 
 ]
 
 app.add_middleware(
@@ -21,7 +20,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# A simple root check
+# --- Include Routers Here ---
+app.include_router(cruises.router, prefix="/api/cruises", tags=["Cruises"])
+app.include_router(bookings.router, prefix="/api/bookings", tags=["Bookings"])
+
 @app.get("/")
 def read_root():
     return {"message": "Cruise Booking API is running successfully!"}
