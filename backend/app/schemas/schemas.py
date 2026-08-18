@@ -60,3 +60,21 @@ class BookingResponse(BaseModel):
     
     class Config:
         orm_mode = True
+
+class BookingPriceRequest(BaseModel):
+    cruise_id: int
+    promo_code: Optional[str] = None
+    passengers: List[PassengerCreate]
+    wants_insurance: bool = False
+    wants_wifi: bool = False
+    wants_excursion: bool = False
+    customer_id: Optional[int] = None
+
+class PriceResponse(BaseModel):
+    base_fare_total: float
+    discount_amount: float
+    services_total: float
+    subtotal: float
+    tax_amount: float
+    final_total: float
+    passenger_breakdown: List[dict]

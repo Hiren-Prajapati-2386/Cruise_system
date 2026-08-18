@@ -89,3 +89,57 @@ def create_booking(booking_data: schemas.BookingCreate, db: Session = Depends(ge
     db.refresh(new_booking)
 
     return new_booking
+
+@router.post("/price", response_model=schemas.PriceResponse)
+def get_price_breakdown(booking_data: schemas.BookingPriceRequest, db: Session = Depends(get_db)):
+    num_passengers = len(booking_data.passengers)
+
+    cruise = db.query(models.Cruise).filter(models.Cruise.id == booking_data.cruise_id).first()
+    if not cruise:
+        raise HTTPException(status_code=404, detail="Cruise not found")
+    if num_passengers > cruise.capacity_left:
+        raise HTTPException(status_code=400, detail=f"Cannot book. Only {cruise.capacity_left} seats remaining.")
+
+    total_base_fare, passenger_breakdown = calculate_fares(booking_data.passengers, cruise.adult_fare)
+    discounted_fare = apply_group_discount(total_base_fare, num_passengers)
+    discount_from_group = total_base_fare - discounted_fare
+
+    promo_db = None
+    promo_discount = 0.0
+    if booking_data.promo_code:
+        promo_db = db.query(models.PromoCode).filter(models.PromoCode.code == booking_data.promo_code).first()
+        if not promo_db:
+            raise HTTPException(status_code=404, detail="Promotional code not found")
+        
+        past_uses = 0
+        if booking_data.customer_id:
+            past_uses = db.query(models.Booking).filter(
+                models.Booking.customer_id == booking_data.customer_id,
+                models.Booking.promo_code == booking_data.promo_code
+            ).count()
+        
+        final_discounted_fare = validate_and_apply_promo(discounted_fare, promo_db, past_uses)
+        promo_discount = discounted_fare - final_discounted_fare
+        discounted_fare = final_discounted_fare
+
+    services_total = calculate_optional_services(
+        num_passengers=num_passengers,
+        nights=cruise.nights,
+        wants_insurance=booking_data.wants_insurance,
+        wants_wifi=booking_data.wants_wifi,
+        wants_excursion=booking_data.wants_excursion
+    )
+
+    subtotal = discounted_fare + services_total
+    tax_amount = subtotal * 0.12
+    final_total = subtotal + tax_amount
+
+    return {
+        "base_fare_total": total_base_fare,
+        "discount_amount": discount_from_group + promo_discount,
+        "services_total": services_total,
+        "subtotal": subtotal,
+        "tax_amount": tax_amount,
+        "final_total": final_total,
+        "passenger_breakdown": passenger_breakdown
+    }

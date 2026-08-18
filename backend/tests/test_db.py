@@ -1,7 +1,7 @@
 from app.models.models import Customer
 from tests.conftest import TestingSessionLocal
 
-def test_database_connection():
+def test_database_connection(test_client):
     # Arrange
     db = TestingSessionLocal()
     

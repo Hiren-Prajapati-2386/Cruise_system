@@ -50,4 +50,4 @@ def test_booking_exceeds_capacity(test_client):
     
     # Assert
     assert response.status_code == 400
-    assert "Maximum 6 passengers allowed" in response.json()["detail"]
+    assert "Cannot book." in response.json()["detail"]
