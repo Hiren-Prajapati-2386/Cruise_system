@@ -2,6 +2,20 @@
 
 A comprehensive, full-stack Cruise Booking System built as part of the Odysseus Solutions Technical Assessment.
 
+## Application Screenshots
+
+<table>
+  <tr>
+    <td><img src="public/Screenshot%202026-08-18%20195017.png" alt="Cruise Dashboard View 1"/></td>
+    <td><img src="public/Screenshot%202026-08-18%20195029.png" alt="Cruise Dashboard View 2"/></td>
+  </tr>
+  <tr>
+    <td><img src="public/Screenshot%202026-08-18%20195120.png" alt="Booking Configuration Form"/></td>
+    <td><img src="public/Screenshot%202026-08-18%20195130.png" alt="Checkout Confirmation"/></td>
+  </tr>
+</table>
+
+
 ## Project Architecture & Tech Stack
 
 This project uses a decoupled Client-Server architecture:
