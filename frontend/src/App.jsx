@@ -1,19 +1,44 @@
-import React from 'react';
+import React, { useState } from 'react';
+import CruiseDashboard from './components/CruiseDashboard';
 
 function App() {
+  const [selectedCruise, setSelectedCruise] = useState(null);
+
+  const handleSelectCruise = (cruise) => {
+    setSelectedCruise(cruise);
+    console.log("Selected Cruise:", cruise);
+    // Future step: Navigate to booking form
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
-      <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md w-full text-center">
-        <h1 className="text-3xl font-bold text-gray-900 mb-4">
-          Odysseus Cruises
-        </h1>
-        <p className="text-gray-600 mb-8">
-          Welcome to the new professional dashboard. The frontend setup is complete!
-        </p>
-        <button className="bg-black hover:bg-gray-800 text-white font-medium py-2 px-6 rounded-lg transition-colors">
-          Get Started
-        </button>
-      </div>
+    <div className="min-h-screen bg-gray-50 font-sans text-gray-900">
+      {/* Simple Header */}
+      <header className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between h-16 items-center">
+            <div className="flex-shrink-0 flex items-center">
+              <span className="text-2xl font-black tracking-tighter">ODYSSEUS</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        {!selectedCruise ? (
+          <CruiseDashboard onSelectCruise={handleSelectCruise} />
+        ) : (
+          <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8 text-center">
+            <h2 className="text-2xl font-bold mb-4">You selected {selectedCruise.ship}</h2>
+            <p className="text-gray-500 mb-6">Booking configuration form coming next!</p>
+            <button 
+              onClick={() => setSelectedCruise(null)}
+              className="text-sm font-medium text-blue-600 hover:text-blue-500"
+            >
+              &larr; Back to Cruises
+            </button>
+          </div>
+        )}
+      </main>
     </div>
   );
 }
